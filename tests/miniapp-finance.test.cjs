@@ -10,13 +10,13 @@ const debt=(id,direction,amount=75000)=>base(id,'debt',amount,{direction});
 const payment=(id,debtId,amount,more={})=>base(id,'payment',amount,{debtId,...more});
 function app(records=[]){
  const elements=new Map();
- function el(id){if(!elements.has(id))elements.set(id,{value:'',textContent:'',disabled:false,classList:{add(){},remove(){},toggle(){}},contains(){return false},close(){},focus(){},querySelectorAll(){return []}});return elements.get(id)}
+ function el(id){if(!elements.has(id))elements.set(id,{value:'',textContent:'',disabled:false,classList:{add(){},remove(){},toggle(){}},contains(){return false},reset(){},showModal(){this.open=true},close(){},focus(){},querySelectorAll(){return []}});return elements.get(id)}
  const sandbox={Intl,Date,Math,Number,String,Map,Set,Promise,crypto:{randomUUID},console,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{getElementById:el,activeElement:null,querySelectorAll:()=>[]}};
  vm.createContext(sandbox);
  const hooks=`
  globalThis.api={
   configure(records){entries=records.slice();globalThis.saved=new Map(records.map(x=>[x.id,x]));transaction=async(mode,fn)=>fn({put:x=>globalThis.saved.set(x.id,x),delete:id=>globalThis.saved.delete(id)});refresh=async()=>{entries=[...globalThis.saved.values()]};},
-  edit(record){editing=record},saveForm,accountBalance,categoryItems,debtBalance,debtsAvailable,summary,validEntry,validateBackup,
+  context(section,category){view=section;categoryKind=category},openContextForm,adjustForm,edit(record){editing=record},saveForm,accountBalance,categoryItems,debtBalance,debtsAvailable,summary,validEntry,validateBackup,
   setMonth(value){month=value},getEntries(){return entries},debtRows,debtRowHtml,debtPaymentRemaining,saveDebtPayment,
   editFixed(record){fixedEditing=record},saveFixed,removeFixedPlan,eligiblePlans,fixedCategoryRows,
   direct(id,original=null){debtPaymentState={debtId:id,original}}
@@ -178,4 +178,22 @@ test('el formulario directo protege contra doble envío',async()=>{
  setForm({debtPaymentAmount:'75000',debtPaymentDate:'2026-11-04',debtPaymentAccount:'digital',debtPaymentNote:''});
  await Promise.all([api.saveDebtPayment(event),api.saveDebtPayment(event)]);
  assert.equal(api.getEntries().filter(x=>x.kind==='payment').length,1);assert.equal(api.accountBalance('2026-11-30').digital,-75000);
+});
+
+
+test('contextual plus opens each category without changing saved records',()=>{
+ for(const [category,kind] of [['income','income'],['variable','expense'],['receivable','debt'],['payable','debt']]){
+  const {api,el}=app();api.context('categories',category);api.openContextForm();
+  assert.equal(el('entryDialog').open,true);assert.equal(el('entryKind').value,kind);
+  if(kind==='expense')assert.equal(el('expenseClass').value,'variable');
+  if(kind==='debt'){
+   assert.equal(el('entryDirection').value,category);assert.equal(el('debtAction').value,'new');
+   el('entryKind').value='payment';el('debtAction').value='payment';api.adjustForm();
+   assert.equal(el('entryDirection').value,category);
+  }
+  assert.equal(api.getEntries().length,0);
+ }
+ const {api,el}=app();api.context('categories','fixed');api.openContextForm();
+ assert.equal(el('fixedDialog').open,true);assert.equal(el('fixedDialogTitle').textContent,'Nuevo gasto fijo');
+ api.context('dashboard','payable');api.openContextForm();assert.equal(el('entryKind').value,'income');
 });
