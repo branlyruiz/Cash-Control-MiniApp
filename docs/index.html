@@ -11,11 +11,11 @@
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" href="./icon.svg?v=10" type="image/svg+xml"/>
 <link rel="apple-touch-icon" href="./icon-180.png?v=10"/>
-<link rel="stylesheet" href="./styles.css?v=17.17"/>
+<link rel="stylesheet" href="./styles.css?v=17.18"/>
 <title>Cash Control · BRANLY RUIZ</title>
-<script defer src="./motion.js?v=17.17"></script>
-<script defer src="./experience.js?v=17.17"></script>
-<script defer src="./app.js?v=17.17"></script>
+<script defer src="./motion.js?v=17.18"></script>
+<script defer src="./experience.js?v=17.18"></script>
+<script defer src="./app.js?v=17.18"></script>
 </head>
 <body>
 <div class="app">
@@ -117,9 +117,10 @@
 <div class="form-content movement-form-body">
 <div class="sheet-section"><div class="section-label">¿QUÉ VAS A REGISTRAR?</div>
 <div class="kind-pills" id="entryKindPills" role="group" aria-label="Tipo de movimiento">
-<button type="button" data-entry-kind="income" class="kind-pill active">↙ <span>Ingreso</span></button>
-<button type="button" data-entry-kind="expense" class="kind-pill">↗ <span>Gasto</span></button>
-<button type="button" data-entry-kind="debt" class="kind-pill">▤ <span>Deuda</span></button>
+<button type="button" data-entry-kind="income" class="kind-pill active" aria-label="Ingreso" title="Ingreso">↙</button>
+<button type="button" data-entry-kind="expense" class="kind-pill" aria-label="Gasto" title="Gasto">↗</button>
+<button type="button" data-entry-kind="debt" class="kind-pill" aria-label="Deuda" title="Deuda">▤</button>
+<button type="button" data-entry-kind="transfer" class="kind-pill" aria-label="Transferencia" title="Transferencia">⇄</button>
 </div>
 <label class="field native-kind-fallback" hidden aria-hidden="true">Tipo de registro<select name="kind" id="entryKind" required><option value="income">Ingreso</option><option value="expense">Gasto</option><option value="transfer">Transferencia</option><option value="debt">Nueva deuda</option><option value="payment">Abono a deuda</option></select></label>
 </div>
@@ -131,14 +132,21 @@
 <button type="button" id="deleteEditingDebt" class="text-button debt-delete-link hidden">Eliminar deuda</button>
 </section>
 <div class="amount-panel" id="amountPanel"><label class="field amount-field" for="entryAmount"><span id="amountLabel">VALOR DEL MOVIMIENTO · COP</span><div class="amount-input-wrap"><span class="money-prefix">$</span><input name="amount" id="entryAmount" type="text" inputmode="numeric"   placeholder="0" required/></div></label></div>
-<div class="sheet-section sheet-details"><div class="section-label">DETALLES DEL MOVIMIENTO</div>
+<fieldset id="transferFields" class="transfer-fields hidden">
+<legend>Dirección</legend>
+<div class="transfer-routes">
+<label><input type="radio" name="transferOrigin" value="cash" checked><span>Efectivo → Digital</span></label>
+<label><input type="radio" name="transferOrigin" value="digital"><span>Digital → Efectivo</span></label>
+</div>
+</fieldset>
+<div id="entryDetails" class="sheet-section sheet-details"><div class="section-label">DETALLES DEL MOVIMIENTO</div>
 <div class="form-grid"><label class="field">Fecha<input name="date" id="entryDate" type="date" min="2026-11-01" required/></label><label class="field" id="accountField">Cuenta<select name="account" id="entryAccount"><option value="digital">Digital</option><option value="cash">Efectivo</option></select></label></div>
 <label class="field hidden" id="expenseClassField">Tipo de gasto<select id="expenseClass"><option value="variable">Gasto variable</option><option value="fixed">Gasto fijo</option></select></label>
-<label class="field hidden" id="targetField">Transferir a<select name="target" id="entryTarget"><option value="cash">Efectivo</option><option value="digital">Digital</option></select></label>
 <label class="field hidden" id="variablePickerField">Gasto variable frecuente<select id="variableCategoryPicker"></select></label>
 <label class="field" id="categoryField">Categoría<input name="category" id="entryCategory" list="categoriesList" maxlength="60" placeholder="Selecciona un concepto"/><datalist id="categoriesList"></datalist></label>
 <label class="field" id="descriptionField">Nota (opcional)<input name="description" id="entryDescription" maxlength="180" placeholder="¿Qué deseas recordar?"/></label>
-<p class="validation" id="formError" role="alert" aria-live="polite"></p></div>
+</div>
+<p class="validation" id="formError" role="alert" aria-live="polite"></p>
 </div>
 <footer class="dialog-actions movement-actions"><button type="button" class="cancel-btn" id="cancelEntry">Cancelar</button><button type="submit" class="save-btn" id="saveEntry">Guardar movimiento</button></footer>
 </form></dialog>

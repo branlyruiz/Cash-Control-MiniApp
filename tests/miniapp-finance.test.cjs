@@ -10,13 +10,13 @@ const debt=(id,direction,amount=75000)=>base(id,'debt',amount,{direction});
 const payment=(id,debtId,amount,more={})=>base(id,'payment',amount,{debtId,...more});
 function app(records=[]){
  const elements=new Map();
- function el(id){if(!elements.has(id))elements.set(id,{value:'',textContent:'',disabled:false,classList:{add(){},remove(){},toggle(){}},contains(){return false},reset(){},showModal(){this.open=true},close(){},focus(){},querySelectorAll(){return []}});return elements.get(id)}
+ function el(id){if(!elements.has(id))elements.set(id,{value:'',textContent:'',disabled:false,dataset:{},elements:{transferOrigin:{value:'cash'}},classList:{add(){},remove(){},toggle(){}},contains(){return false},reset(){},showModal(){this.open=true},close(){},focus(){},querySelectorAll(){return []}});return elements.get(id)}
  const sandbox={Intl,Date,Math,Number,String,Map,Set,Promise,crypto:{randomUUID},console,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{getElementById:el,activeElement:null,querySelectorAll:()=>[]}};
  vm.createContext(sandbox);
  const hooks=`
  globalThis.api={
   configure(records){entries=records.slice();globalThis.saved=new Map(records.map(x=>[x.id,x]));transaction=async(mode,fn)=>fn({put:x=>globalThis.saved.set(x.id,x),delete:id=>globalThis.saved.delete(id)});refresh=async()=>{entries=[...globalThis.saved.values()]};},
-  context(section,category){view=section;categoryKind=category},openContextForm,adjustForm,edit(record){editing=record},saveForm,accountBalance,categoryItems,debtBalance,debtsAvailable,summary,validEntry,validateBackup,
+  context(section,category){view=section;categoryKind=category},openContextForm,openForm,adjustForm,edit(record){editing=record},saveForm,accountBalance,categoryItems,debtBalance,debtsAvailable,summary,validEntry,validateBackup,
   setMonth(value){month=value},getEntries(){return entries},debtRows,debtRowHtml,debtPaymentRemaining,saveDebtPayment,
   editFixed(record){fixedEditing=record},saveFixed,removeFixedPlan,eligiblePlans,fixedCategoryRows,
   direct(id,original=null){debtPaymentState={debtId:id,original}}
@@ -196,4 +196,45 @@ test('contextual plus opens each category without changing saved records',()=>{
  const {api,el}=app();api.context('categories','fixed');api.openContextForm();
  assert.equal(el('fixedDialog').open,true);assert.equal(el('fixedDialogTitle').textContent,'Nuevo gasto fijo');
  api.context('dashboard','payable');api.openContextForm();assert.equal(el('entryKind').value,'income');
+});
+
+
+test('transfer form moves the amount between accounts in both directions',async()=>{
+ for(const [origin,target,expected] of [
+  ['cash','digital',{cash:75000,digital:425000}],
+  ['digital','cash',{cash:125000,digital:375000}]
+ ]){
+  const {api,el,setForm}=app([
+   base('cash','income',100000,{account:'cash'}),
+   base('digital','income',400000)
+  ]);
+  api.openForm('transfer');
+  assert.equal(el('entryForm').elements.transferOrigin.value,'cash');
+  el('entryForm').elements.transferOrigin.value=origin;
+  setForm({entryAmount:'25.000',entryCategory:'Otro concepto',entryDescription:'Otra nota'});
+  await api.saveForm(event);
+  const records=api.getEntries();
+  assert.equal(records.length,3);
+  const saved=records.find(item=>item.kind==='transfer');
+  assert.equal(saved.account,origin);
+  assert.equal(saved.target,target);
+  assert.equal(saved.amount,25000);
+  assert.equal(saved.category,'');
+  assert.equal(saved.description,'');
+  assert.deepEqual({...api.accountBalance('9999-12-31')},expected);
+ }
+});
+
+test('editing an existing transfer preserves its date and replaces its balance effect',async()=>{
+ const original=base('transfer','transfer',10000,{target:'cash',description:'Retiro anterior'});
+ const {api,el,setForm}=app([base('income','income',100000),original]);
+ api.openForm('transfer',original);
+ assert.equal(el('entryForm').elements.transferOrigin.value,'digital');
+ setForm({entryAmount:'20.000'});
+ await api.saveForm(event);
+ assert.equal(api.getEntries().length,2);
+ const saved=api.getEntries().find(item=>item.id===original.id);
+ assert.equal(saved.date,original.date);
+ assert.equal(saved.description,original.description);
+ assert.deepEqual({...api.accountBalance('9999-12-31')},{digital:80000,cash:20000});
 });

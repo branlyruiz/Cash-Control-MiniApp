@@ -95,3 +95,23 @@ html[data-reduce=true] *,html[data-reduce=true] *::before,html[data-reduce=true]
 :root[data-theme=dark] #quickPayDialog{--brand:#ffb18e;--brand-text:#66301d;--ink:#f8eee8;--muted:#cbb8ae;--line:#594439;--control:#b49b8d;--surface:#2c211c;--surface2:#432f29}
 
 #quickPayDialog .save-btn{background:#ffb18e;color:#66301d}
+
+/* Entry operations share the dashboard palette. */
+#entryDialog{--operation-income:#a3e4bf;--operation-expense:#ffb18e;--operation-debt:#f4d969;--operation-transfer:#aacbff}
+#entryDialog [data-entry-kind=income],#entryDialog[data-operation=income]{--operation:var(--operation-income);--operation-ink:#153c30}
+#entryDialog [data-entry-kind=expense],#entryDialog[data-operation=expense]{--operation:var(--operation-expense);--operation-ink:#66301d}
+#entryDialog [data-entry-kind=debt],#entryDialog[data-operation=debt]{--operation:var(--operation-debt);--operation-ink:#584515}
+#entryDialog [data-entry-kind=transfer],#entryDialog[data-operation=transfer]{--operation:var(--operation-transfer);--operation-ink:#193b6b}
+#entryDialog .kind-pills{grid-template-columns:repeat(4,minmax(0,1fr))}
+#entryDialog .kind-pill{background:var(--operation);color:var(--operation-ink);border:2px solid transparent}
+#entryDialog .kind-pill.active{border-color:var(--operation-ink)}
+#entryDialog[data-operation] .movement-head,#entryDialog[data-operation] .amount-panel{
+ background:color-mix(in srgb,var(--operation) 22%,var(--surface))
+}
+#entryDialog[data-operation] .save-btn{background:var(--operation);color:var(--operation-ink)}
+#entryDialog .transfer-fields{border:0;padding:0;margin:0;min-inline-size:0}
+#entryDialog .transfer-fields legend{font-size:.8125rem;font-weight:650;padding:0;margin:0 0 8px}
+#entryDialog .transfer-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#entryDialog .transfer-routes label{display:flex;align-items:center;gap:6px;min-height:48px;padding:8px;border:1px solid var(--control);border-radius:12px;font-size:.8125rem;font-weight:650}
+#entryDialog .transfer-routes input{margin:0;flex-shrink:0;accent-color:#2455a0}
+#entryDialog .transfer-routes label:has(:checked){background:var(--operation);color:var(--operation-ink);border-color:var(--operation-ink)}

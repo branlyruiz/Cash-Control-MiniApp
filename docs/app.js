@@ -178,8 +178,8 @@ function syncDebtPayment(){
  const kind=$("entryKind").value,isPayment=kind==="payment",settle=isPayment&&$("debtAction").value==="settle";
  $("amountPanel").classList.toggle("hidden",settle);
  $("entryAmount").disabled=settle;
- $("amountLabel").textContent=isPayment?"VALOR DEL ABONO · COP":"VALOR DEL MOVIMIENTO · COP";
- $("saveEntry").textContent=settle?"Confirmar pago total":isPayment?"Guardar abono":kind==="debt"?"Guardar deuda":"Guardar movimiento";
+ $("amountLabel").textContent=isPayment?"VALOR DEL ABONO · COP":kind==="transfer"?"MONTO · COP":"VALOR DEL MOVIMIENTO · COP";
+ $("saveEntry").textContent=settle?"Confirmar pago total":isPayment?"Guardar abono":kind==="debt"?"Guardar deuda":kind==="transfer"?"Registrar transferencia":"Guardar movimiento";
  const debt=entries.find(x=>x.kind==="debt"&&x.id===$("entryDebt").value);
  if(kind==="debt"){
   $("debtPaymentHint").textContent="Registra el saldo pendiente. El disponible cambia cuando pagas o cobras la deuda.";
@@ -199,7 +199,9 @@ function adjustForm(){
  });
  $("formEyebrow").textContent=editing?"CASH CONTROL · EDITAR REGISTRO":"CASH CONTROL · NUEVO REGISTRO";
  $("expenseClassField").classList.toggle("hidden",kind!=="expense");
- $("targetField").classList.toggle("hidden",kind!=="transfer");
+ $("entryDialog").dataset.operation=debtMode?"debt":kind;
+ $("transferFields").classList.toggle("hidden",kind!=="transfer");
+ $("entryDetails").classList.toggle("hidden",kind==="transfer");
  $("categoryField").classList.toggle("hidden",!["income","expense","debt"].includes(kind));
  $("debtControls").classList.toggle("hidden",!debtMode);
  $("debtField").classList.toggle("hidden",kind!=="payment");
@@ -208,7 +210,7 @@ function adjustForm(){
  $("accountField").classList.toggle("hidden",kind==="debt");
  if(kind==="payment")populateDebtOptions(editing?.kind==="payment"?editing.id:null);
  addOptions();syncDebtPayment();
- $("dialogTitle").textContent=editing?"Editar registro":debtMode?"Deuda":"Nuevo movimiento";
+ $("dialogTitle").textContent=editing?"Editar registro":debtMode?"Deuda":kind==="transfer"?"Transferencia":kind==="expense"?"Nuevo gasto":"Nuevo ingreso";
  $("formError").textContent="";
 }
 function openForm(kind="income",record=null,debtId=null,action="payment"){
@@ -222,7 +224,7 @@ function openForm(kind="income",record=null,debtId=null,action="payment"){
  const debt=entries.find(x=>x.kind==="debt"&&x.id===selectedDebt);
  $("entryDirection").value=record?.direction||debt?.direction||(["payable","receivable"].includes(categoryKind)?categoryKind:"receivable");
  $("entryDebt").value="";$("entryDescription").value=record?.description||"";
- if(record?.target)$("entryTarget").value=record.target;
+ $("entryForm").elements.transferOrigin.value=record?.kind==="transfer"?record.account:"cash";
  $("saveEntry").disabled=false;adjustForm();$("entryDialog").showModal();
 }
 function openCategoryForm(){if(categoryKind==="fixed")openFixed();else if(categoryKind==="receivable"||categoryKind==="payable"){openForm("debt");$("entryDirection").value=categoryKind;adjustForm();}else openForm(categoryKind==="income"?"income":"expense");if(categoryKind==="variable"){$("expenseClass").value="variable";addOptions()}}
@@ -236,7 +238,15 @@ function closeEntry(){
 function pendingDebtPayments(id,exclude=null){return entries.filter(x=>x.kind==="payment"&&x.debtId===id&&x.id!==exclude).reduce((s,x)=>s+x.amount,0)}
 function validEntry(x,original){if(!["income","expense","transfer","debt","payment"].includes(x.kind))return "Tipo de registro no válido.";if(!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||x.date<START||!Number.isFinite(Date.parse(x.date+"T12:00:00Z")))return "La fecha debe ser desde el 1 de noviembre de 2026.";if(!Number.isSafeInteger(x.amount)||x.amount<=0)return "Introduce un importe entero mayor que cero.";if(!["digital","cash"].includes(x.account))return "Selecciona una cuenta válida.";if(["income","expense","debt"].includes(x.kind)&&!x.category)return "Indica la categoría o concepto.";if(x.kind==="expense"&&!["fixed","variable"].includes(x.expenseClass))return "Selecciona gasto fijo o variable.";if(x.kind==="transfer"&&(!["digital","cash"].includes(x.target)||x.account===x.target))return "La cuenta de destino debe ser diferente.";if(original?.kind==="debt"&&x.kind!=="debt"&&entries.some(p=>p.kind==="payment"&&p.debtId===original.id))return "No cambies el tipo de una deuda con abonos; elimina primero los abonos.";if(x.kind==="debt"){if(!["receivable","payable"].includes(x.direction))return "Selecciona el tipo de deuda.";if(original&&original.kind==="debt"){if(x.amount<pendingDebtPayments(x.id))return "La deuda no puede ser menor que los abonos registrados.";if(x.date>entries.filter(q=>q.kind==="payment"&&q.debtId===x.id).map(q=>q.date).sort()[0]&&entries.some(q=>q.kind==="payment"&&q.debtId===x.id))return "La fecha inicial no puede ser posterior a sus abonos."}}
 if(x.kind==="payment"){const d=entries.find(q=>q.id===x.debtId&&q.kind==="debt");if(!d)return "Selecciona una deuda válida.";if(x.date<d.date)return "El abono no puede ser anterior a la deuda.";const paid=entries.filter(q=>q.kind==="payment"&&q.debtId===d.id&&q.id!==x.id).reduce((s,q)=>s+q.amount,0);if(x.amount>d.amount-paid)return "El abono supera el saldo pendiente ("+money(d.amount-paid)+").";}return ""}
-async function saveForm(e){e.preventDefault();if(formSubmitting)return;const kind=$("entryKind").value;const x={id:editing?.id||uid(),created:editing?.created||new Date().toISOString(),kind,amount:parseAmount($("entryAmount").value),date:$("entryDate").value,account:$("entryAccount").value,category:$("entryCategory").value.trim(),description:$("entryDescription").value.trim(),expenseClass:kind==="expense"?$("expenseClass").value:null,direction:kind==="debt"?$("entryDirection").value:null,target:kind==="transfer"?$("entryTarget").value:null,debtId:kind==="payment"?$("entryDebt").value:null};if(kind==="payment"&&$("debtAction").value==="settle"){
+async function saveForm(e){e.preventDefault();if(formSubmitting)return;const kind=$("entryKind").value;const x={id:editing?.id||uid(),created:editing?.created||new Date().toISOString(),kind,amount:parseAmount($("entryAmount").value),date:$("entryDate").value,account:$("entryAccount").value,category:$("entryCategory").value.trim(),description:$("entryDescription").value.trim(),expenseClass:kind==="expense"?$("expenseClass").value:null,direction:kind==="debt"?$("entryDirection").value:null,target:null,debtId:kind==="payment"?$("entryDebt").value:null};
+if(kind==="transfer"){
+ x.account=$("entryForm").elements.transferOrigin.value;
+ x.target=x.account==="cash"?"digital":"cash";
+ x.date=editing?.kind==="transfer"?editing.date:nowBogota();
+ x.category=editing?.kind==="transfer"?editing.category:"";
+ x.description=editing?.kind==="transfer"?editing.description:"";
+}
+if(kind==="payment"&&$("debtAction").value==="settle"){
  const debt=entries.find(d=>d.kind==="debt"&&d.id===x.debtId);
  if(!debt){$("formError").textContent="Selecciona una deuda pendiente.";return}
  x.amount=debt.amount-pendingDebtPayments(debt.id,x.id);
@@ -598,7 +608,7 @@ function bind(){bindAmountInputs();
  $("sheetBackdrop").addEventListener("click",closeMoreSheet);
  document.querySelectorAll("[data-sheet-nav]").forEach(x=>x.addEventListener("click",()=>navigate(x.dataset.sheetNav)));
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("moreSheet").classList.contains("hidden"))closeMoreSheet()});
-$("settingsButton").addEventListener("click",()=>navigate("preferences"));$("movementSearch").addEventListener("input",render);$("prevMonth").addEventListener("click",()=>moveMonth(-1));$("nextMonth").addEventListener("click",()=>moveMonth(1));$("filterKind").addEventListener("change",render);$("fab").addEventListener("click",openContextForm);$("newDebtBtn").addEventListener("click",()=>openForm("debt"));$("entryKind").addEventListener("change",adjustForm);$("entryDate").addEventListener("change",()=>{if($("entryKind").value==="payment")populateDebtOptions(editing?.kind==="payment"?editing.id:null)});$("entryAccount").addEventListener("change",()=>{if($("entryKind").value==="transfer")$("entryTarget").value=$("entryAccount").value==="digital"?"cash":"digital"});$("entryForm").addEventListener("submit",saveForm);$("closeDialog").addEventListener("click",closeEntry);$("cancelEntry").addEventListener("click",closeEntry);document.addEventListener("click",e=>{const b=e.target.closest("[data-edit],[data-delete],[data-pay],[data-settle]");if(!b)return;if(b.dataset.edit){const x=entries.find(z=>z.id===b.dataset.edit);if(x){if(x.kind==="payment")openDebtPayment(x.debtId,x);else openForm(x.kind,x)}}else if(b.dataset.delete)removeEntry(b.dataset.delete);else if(b.dataset.pay||b.dataset.settle){openDebtPayment(b.dataset.pay||b.dataset.settle,null,Boolean(b.dataset.settle))}});$("exportBackup").addEventListener("click",exportBackup);$("exportCsv").addEventListener("click",exportCsv);$("importBackup").addEventListener("click",()=>$("backupFile").click());$("backupFile").addEventListener("change",e=>importBackup(e.target.files?.[0]));$("eraseData").addEventListener("click",eraseAll);enhancedBind();UI?.init({detail:renderMovementDetail,onView:name=>{view=name},transfer:()=>openForm("transfer")})}
+$("settingsButton").addEventListener("click",()=>navigate("preferences"));$("movementSearch").addEventListener("input",render);$("prevMonth").addEventListener("click",()=>moveMonth(-1));$("nextMonth").addEventListener("click",()=>moveMonth(1));$("filterKind").addEventListener("change",render);$("fab").addEventListener("click",openContextForm);$("newDebtBtn").addEventListener("click",()=>openForm("debt"));$("entryKind").addEventListener("change",adjustForm);$("entryDate").addEventListener("change",()=>{if($("entryKind").value==="payment")populateDebtOptions(editing?.kind==="payment"?editing.id:null)});$("entryForm").addEventListener("submit",saveForm);$("closeDialog").addEventListener("click",closeEntry);$("cancelEntry").addEventListener("click",closeEntry);document.addEventListener("click",e=>{const b=e.target.closest("[data-edit],[data-delete],[data-pay],[data-settle]");if(!b)return;if(b.dataset.edit){const x=entries.find(z=>z.id===b.dataset.edit);if(x){if(x.kind==="payment")openDebtPayment(x.debtId,x);else openForm(x.kind,x)}}else if(b.dataset.delete)removeEntry(b.dataset.delete);else if(b.dataset.pay||b.dataset.settle){openDebtPayment(b.dataset.pay||b.dataset.settle,null,Boolean(b.dataset.settle))}});$("exportBackup").addEventListener("click",exportBackup);$("exportCsv").addEventListener("click",exportCsv);$("importBackup").addEventListener("click",()=>$("backupFile").click());$("backupFile").addEventListener("change",e=>importBackup(e.target.files?.[0]));$("eraseData").addEventListener("click",eraseAll);enhancedBind();UI?.init({detail:renderMovementDetail,onView:name=>{view=name},transfer:()=>openForm("transfer")})}
 async function init(){try{db=await openDB();await seedVariableCategories();month=(nowBogota().slice(0,7) < FIRST_MONTH ? FIRST_MONTH : nowBogota().slice(0,7));bind();navigate("dashboard");await refresh();if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(err){document.querySelector("main").innerHTML='<div class="panel empty-small">No se pudo iniciar Cash Control. Revisa la fecha del dispositivo y vuelve a cargar la aplicación.<br>'+safe(err.message)+'</div>';$("fab").hidden=true;$("appMain").setAttribute("aria-busy","false");console.error(err)}}
 init();
 })();
