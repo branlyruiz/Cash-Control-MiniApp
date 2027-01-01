@@ -247,3 +247,32 @@ html[data-reduce=true] *,html[data-reduce=true] *::before,html[data-reduce=true]
  min-height:0;margin:0;padding:0;text-align:left;line-height:1.25;
 }
 .field>input:is([type=date],[type=month])::-webkit-datetime-edit{padding:0}
+
+
+/* V18.3 — render equal dimensions independently of the iOS native widget. */
+.control-shell{
+ display:flex;align-items:center;position:relative;isolation:isolate;
+ width:100%;min-width:0;height:48px;min-height:48px;max-height:48px;
+ flex:0 0 48px;box-sizing:border-box;overflow:hidden;
+ border:1px solid var(--line);border-radius:12px;background:var(--bg);
+}
+.entry-dialog .field>.control-shell>input,
+.entry-dialog .field>.control-shell>select{
+ -webkit-appearance:none!important;appearance:none!important;
+ display:block;width:100%;max-width:100%;min-width:0;height:46px;min-height:0;max-height:46px;
+ flex:1 1 0;box-sizing:border-box;border:0!important;border-radius:0;background:transparent!important;
+ margin:0;padding:0 12px;line-height:1.25;text-align:left;
+ font-size:16px;font-weight:400;color:var(--ink);
+}
+.entry-dialog .field>.control-shell>input::-webkit-date-and-time-value{
+ min-height:0;margin:0;padding:0;line-height:1.25;text-align:left;
+}
+.entry-dialog .field>.control-shell>input::-webkit-datetime-edit{padding:0}
+.control-shell.select-shell>select{padding-right:32px!important}
+.control-shell.select-shell::after{
+ content:"";position:absolute;right:14px;top:50%;
+ width:7px;height:7px;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);
+ transform:translateY(-65%) rotate(45deg);pointer-events:none;
+}
+.control-shell:focus-within{outline:2px solid var(--tone,var(--brand));outline-offset:2px}
+.entry-dialog .field>.control-shell>:focus-visible{outline:none}

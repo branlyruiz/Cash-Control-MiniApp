@@ -620,6 +620,32 @@ function bind(){bindAmountInputs();
  document.querySelectorAll("[data-sheet-nav]").forEach(x=>x.addEventListener("click",()=>navigate(x.dataset.sheetNav)));
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("moreSheet").classList.contains("hidden"))closeMoreSheet()});
 $("settingsButton").addEventListener("click",()=>navigate("preferences"));$("movementSearch").addEventListener("input",render);$("prevMonth").addEventListener("click",()=>moveMonth(-1));$("nextMonth").addEventListener("click",()=>moveMonth(1));$("filterKind").addEventListener("change",render);$("fab").addEventListener("click",openContextForm);$("newDebtBtn").addEventListener("click",()=>openForm("debt"));$("entryKind").addEventListener("change",adjustForm);$("entryDate").addEventListener("change",()=>{if($("entryKind").value==="payment")populateDebtOptions(editing?.kind==="payment"?editing.id:null)});$("entryForm").addEventListener("submit",saveForm);$("closeDialog").addEventListener("click",closeEntry);$("cancelEntry").addEventListener("click",closeEntry);document.addEventListener("click",e=>{const b=e.target.closest("[data-edit],[data-delete],[data-pay],[data-settle]");if(!b)return;if(b.dataset.edit){const x=entries.find(z=>z.id===b.dataset.edit);if(x){if(x.kind==="payment")openDebtPayment(x.debtId,x);else openForm(x.kind,x)}}else if(b.dataset.delete)removeEntry(b.dataset.delete);else if(b.dataset.pay||b.dataset.settle){openDebtPayment(b.dataset.pay||b.dataset.settle,null,Boolean(b.dataset.settle))}});$("exportBackup").addEventListener("click",exportBackup);$("exportCsv").addEventListener("click",exportCsv);$("importBackup").addEventListener("click",()=>$("backupFile").click());$("backupFile").addEventListener("change",e=>importBackup(e.target.files?.[0]));$("eraseData").addEventListener("click",eraseAll);enhancedBind();UI?.init({detail:renderMovementDetail,onView:name=>{view=name},transfer:()=>openForm("transfer")})}
-async function init(){try{db=await openDB();await seedVariableCategories();month=(nowBogota().slice(0,7) < FIRST_MONTH ? FIRST_MONTH : nowBogota().slice(0,7));bind();navigate("dashboard");await refresh();if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(err){document.querySelector("main").innerHTML='<div class="panel empty-small">No se pudo iniciar Cash Control. Revisa la fecha del dispositivo y vuelve a cargar la aplicación.<br>'+safe(err.message)+'</div>';$("fab").hidden=true;$("appMain").setAttribute("aria-busy","false");console.error(err)}}
+function setupPwaRefresh(){
+ const refreshButton=$("refreshApp");
+ if(refreshButton)refreshButton.addEventListener("click",()=>{
+  if(navigator.onLine===false){showToast("Conéctate a internet para actualizar.");return}
+  location.reload();
+ });
+ if(!("serviceWorker" in navigator)||location.protocol!=="https:")return;
+ const hadController=Boolean(navigator.serviceWorker.controller);
+ let pending=false;
+ const reloadWhenSafe=()=>{
+  if(pending&&!document.hidden&&!document.querySelector("dialog[open]")&&!formSubmitting&&!debtPaymentSaving){
+   pending=false;location.reload();
+  }
+ };
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(!hadController)return;
+  pending=true;
+  if(document.querySelector("dialog[open]"))showToast("Actualización lista. Cierra el formulario antes de actualizar.");
+  else reloadWhenSafe();
+ });
+ navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(registration=>{
+  const check=()=>{if(!document.hidden){reloadWhenSafe();registration.update().catch(()=>{})}};
+  document.addEventListener("visibilitychange",check);
+  registration.update().catch(()=>{});
+ }).catch(()=>{});
+}
+async function init(){try{db=await openDB();await seedVariableCategories();month=(nowBogota().slice(0,7) < FIRST_MONTH ? FIRST_MONTH : nowBogota().slice(0,7));bind();navigate("dashboard");await refresh();setupPwaRefresh();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(err){document.querySelector("main").innerHTML='<div class="panel empty-small">No se pudo iniciar Cash Control. Revisa la fecha del dispositivo y vuelve a cargar la aplicación.<br>'+safe(err.message)+'</div>';$("fab").hidden=true;$("appMain").setAttribute("aria-busy","false");console.error(err)}}
 init();
 })();
