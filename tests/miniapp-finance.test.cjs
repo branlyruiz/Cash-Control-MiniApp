@@ -271,12 +271,12 @@ test('V18 entry accent follows expense class and debt direction without saving',
 test('V18 service worker only retires Cash Control caches and uses current assets',async()=>{
  const sw=fs.readFileSync('docs/sw.js','utf8'),handlers={},deleted=[],opened=[];
  const context={self:{addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},
- caches:{open:async n=>({addAll:async urls=>opened.push([n,...urls])}),keys:async()=>['cash-control-br-local-2026-11-v17.19','cash-control-br-local-2026-11-v18.1','other-miniapp-cache'],delete:async n=>{deleted.push(n)}},Promise};
+ caches:{open:async n=>({addAll:async urls=>opened.push([n,...urls])}),keys:async()=>['cash-control-br-local-2026-11-v17.19','cash-control-br-local-2026-11-v18.2','other-miniapp-cache'],delete:async n=>{deleted.push(n)}},Promise};
  vm.runInNewContext(sw,context);
  let task;handlers.install({waitUntil:p=>task=p});await task;
  handlers.activate({waitUntil:p=>task=p});await task;
  assert.deepEqual(deleted,['cash-control-br-local-2026-11-v17.19']);
- assert.ok(opened[0].includes('./styles.css?v=18.1'));assert.ok(opened[0].includes('./app.js?v=18.0'));
+ assert.ok(opened[0].includes('./styles.css?v=18.2'));assert.ok(opened[0].includes('./app.js?v=18.0'));
  assert.ok(opened[0].includes('./experience.js?v=18.0'));
  assert.ok(!/indexedDB|deleteDatabase/.test(sw));
 });

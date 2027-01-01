@@ -225,3 +225,25 @@ html[data-reduce=true] *,html[data-reduce=true] *::before,html[data-reduce=true]
 @media(max-width:359px){.view{padding-inline:16px}.activity{padding-inline:8px}.transaction-icon{width:32px;height:32px;border-radius:8px}.transaction-date{font-size:.6875rem}.dock-fab{width:56px;height:56px;flex-basis:56px}.bottom-dock{width:calc(100% - 32px)}.category-tab{gap:4px}.form-grid{grid-template-columns:1fr}}
 /* Keep the four home summary icons neutral; semantic colors belong to records. */
 #dashboardView .compact-metrics .metric[data-home-category] .metric-icon{background:var(--surface2);color:var(--muted)}
+
+/* V18.2 — normalize native date and select controls on iOS Safari/PWA. */
+.form-grid .field>input:not([type=hidden]),
+.form-grid .field>select,
+.field>input:is([type=date],[type=month]){
+ -webkit-appearance:none;appearance:none;box-sizing:border-box;
+ height:48px;min-height:48px;max-height:48px;
+ width:100%;min-width:0;max-width:100%;
+ border:1px solid var(--line);border-radius:12px;
+ padding:0 12px;line-height:1.25;text-align:left;
+ font-size:16px;font-weight:400;
+}
+.form-grid .field>select{
+ padding-right:32px;
+ background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+ background-position:right 18px center,right 12px center;
+ background-size:6px 6px,6px 6px;background-repeat:no-repeat;
+}
+.field>input:is([type=date],[type=month])::-webkit-date-and-time-value{
+ min-height:0;margin:0;padding:0;text-align:left;line-height:1.25;
+}
+.field>input:is([type=date],[type=month])::-webkit-datetime-edit{padding:0}
