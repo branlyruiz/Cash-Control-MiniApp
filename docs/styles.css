@@ -223,3 +223,5 @@ html[data-reduce=true] *,html[data-reduce=true] *::before,html[data-reduce=true]
 #quickPayDialog .quickpay-summary{background:var(--fixed-soft);color:var(--fixed)}
 @media(max-width:600px){.entry-dialog{border-radius:24px 24px 0 0}}
 @media(max-width:359px){.view{padding-inline:16px}.activity{padding-inline:8px}.transaction-icon{width:32px;height:32px;border-radius:8px}.transaction-date{font-size:.6875rem}.dock-fab{width:56px;height:56px;flex-basis:56px}.bottom-dock{width:calc(100% - 32px)}.category-tab{gap:4px}.form-grid{grid-template-columns:1fr}}
+/* Keep the four home summary icons neutral; semantic colors belong to records. */
+#dashboardView .compact-metrics .metric[data-home-category] .metric-icon{background:var(--surface2);color:var(--muted)}
