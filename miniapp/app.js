@@ -52,24 +52,25 @@ const expenses=monthly.reduce((s,x)=>s+(x.kind==="expense"?x.amount:x.kind==="pa
 const groups={};for(const x of monthly){if(x.kind==="expense")groups[x.category||"Sin categoría"]=(groups[x.category||"Sin categoría"]||0)+x.amount}
 return {until,balances,income,expenses,monthly,groups}}
 function visualType(x){const debt=x.kind==='payment'?entries.find(d=>d.id===x.debtId):x;return x.kind==='expense'?(x.expenseClass==='fixed'?'fixed':'variable'):['debt','payment'].includes(x.kind)?(debt?.direction||'payable'):x.kind}
+function visualLabel(x){const label=({income:'Ingreso',variable:'Gasto variable',fixed:'Gasto fijo',receivable:'Deuda a favor',payable:'Deuda en contra',transfer:'Transferencia'})[visualType(x)]||'Movimiento';return x.kind==='payment'?'Abono · '+label:label}
 function visualIcon(x){return ({variable:'expense',fixed:'fixed',income:'income',receivable:'debt',payable:'debt',transfer:'transfer'})[visualType(x)]||'payment'}
 function entryHtml(x,buttons=true){
  const icon=visualIcon(x);
  const cls=visualType(x);
- const row='<button type="button" class="transaction" data-detail="'+safe(x.id)+'" aria-label="Ver '+safe(recordTitle(x))+', '+safe(amountPrefix(x)+money(x.amount))+'"><span class="transaction-icon '+safe(cls)+'" data-icon="'+icon+'" aria-hidden="true"></span><span class="transaction-main"><strong class="transaction-name">'+safe(recordTitle(x))+'</strong><span class="transaction-date">'+niceDate(x.date,true)+' · '+safe(accountNames[x.account])+'</span></span><span class="transaction-amount '+amountClass(x)+'">'+amountPrefix(x)+money(x.amount)+'</span></button>';
+ const row='<button type="button" class="transaction" data-detail="'+safe(x.id)+'" aria-label="Ver '+safe(recordTitle(x))+', '+safe(visualLabel(x))+', '+safe(amountPrefix(x)+money(x.amount))+'"><span class="transaction-icon '+safe(cls)+'" data-icon="'+icon+'" aria-hidden="true"></span><span class="transaction-main"><strong class="transaction-name">'+safe(recordTitle(x))+'</strong><span class="transaction-date">'+safe(visualLabel(x))+' · '+niceDate(x.date,true)+(x.kind==='debt'?'':x.kind==='transfer'?' · '+safe(accountNames[x.account])+' → '+safe(accountNames[x.target]):' · '+safe(accountNames[x.account]))+'</span></span><span class="transaction-amount tone-'+safe(cls)+'">'+amountPrefix(x)+money(x.amount)+'</span></button>';
  return buttons?'<div class="transaction-swipe"><div class="quick-actions" inert><button type="button" class="small-action" data-edit="'+safe(x.id)+'">Editar</button><button type="button" class="small-action danger" data-delete="'+safe(x.id)+'">Eliminar</button></div>'+row+'</div>':row;
 }
 function renderMovementDetail(id){
  const x=entries.find(x=>x.id===id),el=$("movementDetail");
  if(!x){el.innerHTML=empty("Este movimiento ya no está disponible.");return}
- el.innerHTML='<div class="detail-hero"><span class="transaction-icon '+safe(visualType(x))+'">'+(UI?.icon(visualIcon(x))||'')+'</span><h3>'+safe(recordTitle(x))+'</h3><strong class="detail-amount '+amountClass(x)+'">'+amountPrefix(x)+money(x.amount)+'</strong><span class="detail-tag">'+safe(kinds[x.kind])+(x.kind==="expense"?' · '+(x.expenseClass==="fixed"?'Gasto fijo':'Gasto variable'):'')+'</span></div><section class="panel summary-lines">'+
+ el.innerHTML='<div class="detail-hero"><span class="transaction-icon '+safe(visualType(x))+'">'+(UI?.icon(visualIcon(x))||'')+'</span><h3>'+safe(recordTitle(x))+'</h3><strong class="detail-amount tone-'+safe(visualType(x))+'">'+amountPrefix(x)+money(x.amount)+'</strong><span class="detail-tag">'+safe(visualLabel(x))+'</span></div><section class="panel summary-lines">'+
  [['Fecha',niceDate(x.date)],['Cuenta',accountNames[x.account]],...(x.kind==="transfer"?[['Destino',accountNames[x.target]]]:[]),['Concepto',recordTitle(x)],['Nota',x.description||'Sin nota']].map(([label,value])=>'<div class="balance-line"><span>'+safe(label)+'</span><strong>'+safe(value)+'</strong></div>').join('')+'</section><div class="detail-actions"><button type="button" class="save-btn" data-edit="'+safe(id)+'">Editar</button><button type="button" class="small-action danger" data-delete="'+safe(id)+'">Eliminar</button></div>';
 }
 
 function empty(message){return '<div class="empty-small">'+safe(message)+'</div>'}
 function render(){UI?.beforeRender();const s=summary();$("periodLabel").textContent=monthText(month);$("balanceMonth").textContent=monthText(month);$("totalBalance").textContent=money(s.balances.digital+s.balances.cash);$("digitalBalance").textContent=money(s.balances.digital);$("cashBalance").textContent=money(s.balances.cash);$("incomeTotal").textContent=money(s.income);$("expenseTotal").textContent=money(s.monthly.filter(x=>x.kind==="expense"&&x.expenseClass!=="fixed").reduce((sum,x)=>sum+x.amount,0));$("prevMonth").disabled=month<=FIRST_MONTH;
-const activity=s.monthly.filter(isMoney);$("recentTransactions").innerHTML=activity.length?activity.slice(0,5).map(x=>entryHtml(x,false)).join(""):empty("Aún no tienes movimientos en "+monthText(month)+".");
-const filter=$("filterKind").value;const selected=activity.filter(x=>filter==="all"||x.kind===filter||(x.kind==="expense"&&x.expenseClass===filter));const query=($("movementSearch")?.value||"").trim().toLocaleLowerCase("es-CO"),visible=selected.filter(x=>(recordTitle(x)+" "+x.description).toLocaleLowerCase("es-CO").includes(query));$("allTransactions").innerHTML=visible.length?visible.map(x=>entryHtml(x)).join(""):empty("No hay movimientos para este filtro en "+monthText(month)+".");
+const activity=s.monthly.filter(x=>isMoney(x)||x.kind==="debt");$("recentTransactions").innerHTML=activity.length?activity.slice(0,5).map(x=>entryHtml(x,false)).join(""):empty("Aún no tienes movimientos en "+monthText(month)+".");
+const filter=$("filterKind").value;const selected=activity.filter(x=>filter==="all"||x.kind===filter||visualType(x)===filter);const query=($("movementSearch")?.value||"").trim().toLocaleLowerCase("es-CO"),visible=selected.filter(x=>(recordTitle(x)+" "+visualLabel(x)+" "+x.description).toLocaleLowerCase("es-CO").includes(query));$("allTransactions").innerHTML=visible.length?visible.map(x=>entryHtml(x)).join(""):empty("No hay movimientos para este filtro en "+monthText(month)+".");
 renderDebtLists(s.until);
 $("payableHome").textContent=$("payableTotal").textContent;
  enhancedRender(s);
@@ -174,12 +175,20 @@ function populateDebtOptions(exclude){
  selectedDebt=$("entryDebt").value||null;
  syncDebtPayment();
 }
+function updateEntryTone(){
+ const kind=$("entryKind").value, debtMode=kind==="debt"||kind==="payment";
+ const tone=debtMode?($("entryDirection").value==="payable"?"payable":"receivable"):kind==="expense"?($("expenseClass").value==="fixed"?"fixed":"variable"):kind;
+ $("entryDialog").dataset.tone=tone;
+ document.querySelectorAll("[data-expense-class]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.expenseClass===$("expenseClass").value)));
+ document.querySelectorAll("[data-debt-direction]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.debtDirection===$("entryDirection").value)));
+}
 function syncDebtPayment(){
+ updateEntryTone();
  const kind=$("entryKind").value,isPayment=kind==="payment",settle=isPayment&&$("debtAction").value==="settle";
  $("amountPanel").classList.toggle("hidden",settle);
  $("entryAmount").disabled=settle;
- $("amountLabel").textContent=isPayment?"VALOR DEL ABONO · COP":kind==="transfer"?"MONTO · COP":"VALOR DEL MOVIMIENTO · COP";
- $("saveEntry").textContent=settle?"Confirmar pago total":isPayment?"Guardar abono":kind==="debt"?"Guardar deuda":kind==="transfer"?"Registrar transferencia":"Guardar movimiento";
+ $("amountLabel").textContent=isPayment?"Importe del abono (COP)":"Importe (COP)";
+ $("saveEntry").textContent=settle?"Confirmar pago total":isPayment?"Guardar abono":kind==="debt"?"Guardar deuda":kind==="transfer"?"Guardar transferencia":kind==="income"?"Guardar ingreso":"Guardar gasto";
  const debt=entries.find(x=>x.kind==="debt"&&x.id===$("entryDebt").value);
  if(kind==="debt"){
   $("debtPaymentHint").textContent="Registra el saldo pendiente. El disponible cambia cuando pagas o cobras la deuda.";
@@ -210,7 +219,7 @@ function adjustForm(){
  $("accountField").classList.toggle("hidden",kind==="debt");
  if(kind==="payment")populateDebtOptions(editing?.kind==="payment"?editing.id:null);
  addOptions();syncDebtPayment();
- $("dialogTitle").textContent=editing?"Editar registro":debtMode?"Deuda":kind==="transfer"?"Transferencia":kind==="expense"?"Nuevo gasto":"Nuevo ingreso";
+ $("dialogTitle").textContent=editing?"Editar registro":"Nuevo movimiento";
  $("formError").textContent="";
 }
 function openForm(kind="income",record=null,debtId=null,action="payment"){
@@ -571,7 +580,9 @@ function enhancedBind(){
   $("entryCategory").value=selected==="__choose__"?"":selected;
   syncVariableCategoryPicker();
  });
- $("expenseClass").addEventListener("change",addOptions);
+ $("expenseClass").addEventListener("change",()=>{addOptions();updateEntryTone()});
+ document.querySelectorAll("[data-expense-class]").forEach(b=>b.addEventListener("click",()=>{$("expenseClass").value=b.dataset.expenseClass;addOptions();updateEntryTone()}));
+ document.querySelectorAll("[data-debt-direction]").forEach(b=>b.addEventListener("click",()=>{$("entryDirection").value=b.dataset.debtDirection;$("entryDirection").dispatchEvent(new Event("change",{bubbles:true}))}));
 
  $("openAllFixed").addEventListener("click",()=>{categoryKind="fixed";navigate("categories");render()});
  $("quickPayForm").addEventListener("submit",confirmQuickPay);

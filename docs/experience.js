@@ -33,7 +33,7 @@ window.CashUI=(()=>{
   persistNav();
  }
  function back(){if(routes[active].length<2)return;routes[active].pop();paint('back');persistNav(true);const f=state().focus;if(f)$(f)?.focus({preventScroll:true})}
- function settings(){document.documentElement.dataset.theme=theme==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):theme;document.documentElement.dataset.reduce=String(reduce);document.querySelector('meta[name="theme-color"]').content=document.documentElement.dataset.theme==='dark'?'#0f1916':'#f4f6f5';all('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===theme)));if($('reduceMotion'))$('reduceMotion').checked=reduce}
+ function settings(){document.documentElement.dataset.theme=theme==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):theme;document.documentElement.dataset.reduce=String(reduce);document.querySelector('meta[name="theme-color"]').content=document.documentElement.dataset.theme==='dark'?'#101b16':'#f4f6f4';all('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===theme)));if($('reduceMotion'))$('reduceMotion').checked=reduce}
  function saveSettings(){try{localStorage.setItem('cash-control-ui-preferences',JSON.stringify({theme,reduce}))}catch{}settings()}
  function draft(d){return JSON.stringify([...d.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file').map(el=>[el.id,el.value,el.checked]))}
  function requestClose(d){if(d.dataset.saving==='true')return;const info=dialogs.get(d);if(info&&draft(d)!==info.draft&&!confirm('¿Salir sin guardar? Los cambios de este formulario se perderán.'))return;Motion.sheet(d,true).then(()=>{if(d.open&&d.dataset.saving!=='true')d.close()})}

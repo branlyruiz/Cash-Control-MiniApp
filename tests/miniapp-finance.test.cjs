@@ -16,7 +16,7 @@ function app(records=[]){
  const hooks=`
  globalThis.api={
   configure(records){entries=records.slice();globalThis.saved=new Map(records.map(x=>[x.id,x]));transaction=async(mode,fn)=>fn({put:x=>globalThis.saved.set(x.id,x),delete:id=>globalThis.saved.delete(id)});refresh=async()=>{entries=[...globalThis.saved.values()]};},
-  context(section,category){view=section;categoryKind=category},openContextForm,openForm,adjustForm,edit(record){editing=record},saveForm,accountBalance,categoryItems,debtBalance,debtsAvailable,summary,validEntry,validateBackup,
+  context(section,category){view=section;categoryKind=category},openContextForm,openForm,adjustForm,edit(record){editing=record},saveForm,visualType,visualLabel,entryHtml,accountBalance,categoryItems,debtBalance,debtsAvailable,summary,validEntry,validateBackup,
   setMonth(value){month=value},getEntries(){return entries},debtRows,debtRowHtml,debtPaymentRemaining,saveDebtPayment,
   editFixed(record){fixedEditing=record},saveFixed,removeFixedPlan,eligiblePlans,fixedCategoryRows,
   direct(id,original=null){debtPaymentState={debtId:id,original}}
@@ -237,4 +237,46 @@ test('editing an existing transfer preserves its date and replaces its balance e
  assert.equal(saved.date,original.date);
  assert.equal(saved.description,original.description);
  assert.deepEqual({...api.accountBalance('9999-12-31')},{digital:80000,cash:20000});
+});
+
+
+test('V18 distinguishes every operation without changing stored records or balances',()=>{
+ const records=[
+  base('income','income',350000),base('variable','expense',25000,{expenseClass:'variable'}),
+  base('fixed','expense',80000,{expenseClass:'fixed'}),debt('payable','payable',250000),
+  debt('receivable','receivable',70000),payment('abono','payable',50000),
+  base('transfer','transfer',100000,{target:'cash'})
+ ];
+ const {api}=app(records);const before=JSON.stringify(api.getEntries());
+ assert.deepEqual(records.map(api.visualType),['income','variable','fixed','payable','receivable','payable','transfer']);
+ for(const x of records){const html=api.entryHtml(x);assert.ok(html.includes('tone-'+api.visualType(x)));assert.ok(html.includes(api.visualLabel(x)))}
+ assert.equal(api.accountBalance('2026-11-30').digital,95000);
+ assert.equal(api.accountBalance('2026-11-30').cash,100000);
+ assert.equal(JSON.stringify(api.getEntries()),before);
+});
+
+test('V18 entry accent follows expense class and debt direction without saving',()=>{
+ const {api,el,setForm}=app([]);
+ for(const [kind,expenseClass,entryDirection,tone] of [
+  ['income','variable','receivable','income'],['expense','variable','receivable','variable'],
+  ['expense','fixed','receivable','fixed'],['debt','variable','payable','payable'],
+  ['payment','variable','receivable','receivable'],['transfer','variable','payable','transfer']
+ ]){
+  setForm({entryKind:kind,expenseClass,entryDirection,debtAction:'new'});api.adjustForm();
+  assert.equal(el('entryDialog').dataset.tone,tone);
+ }
+ assert.equal(api.getEntries().length,0);
+});
+
+test('V18 service worker only retires Cash Control caches and uses current assets',async()=>{
+ const sw=fs.readFileSync('docs/sw.js','utf8'),handlers={},deleted=[],opened=[];
+ const context={self:{addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},
+ caches:{open:async n=>({addAll:async urls=>opened.push([n,...urls])}),keys:async()=>['cash-control-br-local-2026-11-v17.19','cash-control-br-local-2026-11-v18.0','other-miniapp-cache'],delete:async n=>{deleted.push(n)}},Promise};
+ vm.runInNewContext(sw,context);
+ let task;handlers.install({waitUntil:p=>task=p});await task;
+ handlers.activate({waitUntil:p=>task=p});await task;
+ assert.deepEqual(deleted,['cash-control-br-local-2026-11-v17.19']);
+ assert.ok(opened[0].includes('./styles.css?v=18.0'));assert.ok(opened[0].includes('./app.js?v=18.0'));
+ assert.ok(opened[0].includes('./experience.js?v=18.0'));
+ assert.ok(!/indexedDB|deleteDatabase/.test(sw));
 });
