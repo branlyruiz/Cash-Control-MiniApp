@@ -271,12 +271,12 @@ test('V18 entry accent follows expense class and debt direction without saving',
 test('V18 service worker only retires Cash Control caches and uses current assets',async()=>{
  const sw=fs.readFileSync('docs/sw.js','utf8'),handlers={},deleted=[],opened=[];
  const context={self:{addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},
- caches:{open:async n=>({addAll:async urls=>opened.push([n,...urls])}),keys:async()=>['cash-control-br-local-2026-11-v17.19','cash-control-br-local-2026-11-v18.5','other-miniapp-cache'],delete:async n=>{deleted.push(n)}},Promise};
+ caches:{open:async n=>({addAll:async urls=>opened.push([n,...urls])}),keys:async()=>['cash-control-br-local-2026-11-v17.19','cash-control-br-local-2026-11-v18.6','other-miniapp-cache'],delete:async n=>{deleted.push(n)}},Promise};
  vm.runInNewContext(sw,context);
  let task;handlers.install({waitUntil:p=>task=p});await task;
  handlers.activate({waitUntil:p=>task=p});await task;
  assert.deepEqual(deleted,['cash-control-br-local-2026-11-v17.19']);
- assert.ok(opened[0].includes('./styles.css?v=18.5'));assert.ok(opened[0].includes('./app.js?v=18.5'));
+ assert.ok(opened[0].includes('./styles.css?v=18.6'));assert.ok(opened[0].includes('./app.js?v=18.5'));
  assert.ok(opened[0].includes('./experience.js?v=18.4'));
  assert.ok(!/indexedDB|deleteDatabase/.test(sw));
 });
@@ -292,7 +292,7 @@ test('V18.3 all date and account pairs render inside identical fixed-height shel
  }
  assert.match(css,/\.control-shell\{[^}]*height:48px;min-height:48px;max-height:48px/);
  assert.match(css,/\.control-shell>select\{[^}]*border:0!important/);
- assert.ok(html.includes('V18.5'));
+ assert.ok(html.includes('V18.6'));
 });
 
 test('V18.4 all ordinary editable fields use the shared shell, and cached assets match HTML',()=>{
@@ -342,4 +342,10 @@ test('V18.5 date labels stay synchronized with native input values, including mo
  }
  assert.match(css,/date-display\{[^}]*display:flex;align-items:center/);
  assert.match(css,/date-shell\[data-display-ready=true\]>input\{[^}]*opacity:0/);
+});
+
+test('V18.6 dashboard metrics use category strokes without tinting cards or icon backplates',()=>{
+ const css=fs.readFileSync('docs/styles.css','utf8');
+ assert.ok(css.includes('#dashboardView .compact-metrics .metric[data-home-category] .metric-icon{background:var(--surface2);color:var(--muted)}'));
+ for(const k of ['income','variable','fixed','payable'])assert.ok(css.includes('#dashboardView .compact-metrics .metric[data-home-category='+k+'] .metric-icon{color:var(--'+k+')}'));
 });

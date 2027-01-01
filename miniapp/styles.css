@@ -311,3 +311,9 @@ html[data-reduce=true] *,html[data-reduce=true] *::before,html[data-reduce=true]
 .date-shell[data-display-ready=true]>input::-webkit-calendar-picker-indicator{
  position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;
 }
+
+/* V18.6 — semantic color only on the home summary icon strokes. */
+#dashboardView .compact-metrics .metric[data-home-category=income] .metric-icon{color:var(--income)}
+#dashboardView .compact-metrics .metric[data-home-category=variable] .metric-icon{color:var(--variable)}
+#dashboardView .compact-metrics .metric[data-home-category=fixed] .metric-icon{color:var(--fixed)}
+#dashboardView .compact-metrics .metric[data-home-category=payable] .metric-icon{color:var(--payable)}
