@@ -11,11 +11,11 @@
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" href="./icon.svg?v=11" type="image/svg+xml"/>
 <link rel="apple-touch-icon" href="./icon-180.png?v=11"/>
-<link rel="stylesheet" href="./styles.css?v=18.3"/>
+<link rel="stylesheet" href="./styles.css?v=18.4"/>
 <title>Cash Control · BRANLY RUIZ</title>
 <script defer src="./motion.js?v=17.18"></script>
-<script defer src="./experience.js?v=18.0"></script>
-<script defer src="./app.js?v=18.3"></script>
+<script defer src="./experience.js?v=18.4"></script>
+<script defer src="./app.js?v=18.4"></script>
 </head>
 <body>
 <div class="app">
@@ -83,7 +83,7 @@
  <div class="page-heading"><p class="eyebrow">DATOS EN ESTE DISPOSITIVO</p><h2>Configuración</h2><p>Todo se guarda localmente en este navegador. No hay cuenta ni sincronización en la nube.</p></div>
  <button class="sheet-item" type="button" data-sheet-nav="preferences"><span class="sheet-icon" data-ui-icon="sun"></span><span class="sheet-copy"><strong>Preferencias</strong><small>Apariencia y movimiento</small></span><span class="sheet-chevron">›</span></button>
  <section class="panel settings-panel">
-  <div class="settings-item"><div><strong>Versión V18.3</strong><p>Volver a cargar la aplicación sin eliminar los datos.</p></div><button class="small-action" id="refreshApp" type="button">Actualizar</button></div>
+  <div class="settings-item"><div><strong>Versión V18.4</strong><p>Volver a cargar la aplicación sin eliminar los datos.</p></div><button class="small-action" id="refreshApp" type="button">Actualizar</button></div>
   <div class="settings-item"><div><strong>Copia de seguridad completa</strong><p>Exporta un archivo JSON para restaurar movimientos y deudas en otro dispositivo.</p></div><button class="small-action" id="exportBackup">Exportar</button></div>
   <div class="settings-item"><div><strong>Restaurar copia</strong><p>Reemplaza los registros de este dispositivo con los del archivo elegido.</p></div><button class="small-action" id="importBackup">Importar</button><input type="file" id="backupFile" accept=".json,application/json" hidden/></div>
   <div class="settings-item"><div><strong>Exportar CSV</strong><p>Descarga tus movimientos para analizarlos en Excel.</p></div><button class="small-action" id="exportCsv">Descargar</button></div>
@@ -97,7 +97,7 @@
  <button class="sheet-item" type="button" data-sheet-nav="debts"><span class="sheet-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="sheet-copy"><strong>Deudas</strong><small>Por cobrar, por pagar y abonos</small></span><span class="sheet-chevron">›</span></button>
  <button class="sheet-item" type="button" data-sheet-nav="settings"><span class="sheet-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.08.08-2.08 2.08-.08-.08A1.7 1.7 0 0 0 15.8 18.6l-.2.08V21h-3.2v-2.32a1.7 1.7 0 0 0-1.83-.35l-.14.07-1.64 1.64-2.26-2.26L8.17 16a1.7 1.7 0 0 0-.36-1.8L7.7 14H5.4v-3.2h2.3a1.7 1.7 0 0 0 .35-1.83l-.08-.17-1.62-1.62 2.26-2.26 1.62 1.62A1.7 1.7 0 0 0 12 6.2V4h3.2v2.2a1.7 1.7 0 0 0 1.84.35l.15-.08 1.64-1.64 2.26 2.26-1.64 1.64a1.7 1.7 0 0 0-.35 1.83l.08.16H21v3.2h-1.8Z" transform="translate(-1 -1) scale(.96)"/></svg></span><span class="sheet-copy"><strong>Configuración</strong><small>Preferencias y datos locales</small></span><span class="sheet-chevron">›</span></button>
  <button class="sheet-close hidden" id="closeMoreMenu" type="button">Cerrar</button>
-<button type="button" class="sheet-item" id="openTransfer"><span class="sheet-icon" data-ui-icon="transfer"></span><span class="sheet-copy"><strong>Transferir entre cuentas</strong><small>Digital y efectivo</small></span><span class="sheet-chevron">›</span></button></section><p class="local-note">Tus datos se guardan en este dispositivo · V18.3</p></section><section id="preferencesView" class="view"><div class="page-heading"><h2>Preferencias</h2></div><h3>Apariencia</h3><p class="small-note">Elige el fondo que te resulte más cómodo.</p><div class="theme-options" role="group" aria-label="Apariencia"><button data-theme-choice="light" aria-pressed="false">Claro</button><button data-theme-choice="dark" aria-pressed="false">Oscuro</button><button data-theme-choice="system" aria-pressed="true">Sistema</button></div><section class="panel settings-panel"><label class="settings-item" for="reduceMotion"><span><strong>Reducir movimiento</strong><span class="small-note">Siempre se respeta la preferencia del sistema.</span></span><input id="reduceMotion" type="checkbox" class="ui-switch"/></label></section></section>
+<button type="button" class="sheet-item" id="openTransfer"><span class="sheet-icon" data-ui-icon="transfer"></span><span class="sheet-copy"><strong>Transferir entre cuentas</strong><small>Digital y efectivo</small></span><span class="sheet-chevron">›</span></button></section><p class="local-note">Tus datos se guardan en este dispositivo · V18.4</p></section><section id="preferencesView" class="view"><div class="page-heading"><h2>Preferencias</h2></div><h3>Apariencia</h3><p class="small-note">Elige el fondo que te resulte más cómodo.</p><div class="theme-options" role="group" aria-label="Apariencia"><button data-theme-choice="light" aria-pressed="false">Claro</button><button data-theme-choice="dark" aria-pressed="false">Oscuro</button><button data-theme-choice="system" aria-pressed="true">Sistema</button></div><section class="panel settings-panel"><label class="settings-item" for="reduceMotion"><span><strong>Reducir movimiento</strong><span class="small-note">Siempre se respeta la preferencia del sistema.</span></span><input id="reduceMotion" type="checkbox" class="ui-switch"/></label></section></section>
 <section id="detailView" class="view"><div class="page-heading"><h2>Detalle del movimiento</h2></div><div id="movementDetail"></div></section>
 </main>
 <nav class="bottom-dock" aria-label="Navegación principal">
@@ -128,8 +128,8 @@
 <div class="amount-panel" id="amountPanel"><label class="field amount-field" for="entryAmount"><span id="amountLabel">Importe (COP)</span><div class="amount-input-wrap"><span class="money-prefix">$</span><input name="amount" id="entryAmount" type="text" inputmode="numeric"   placeholder="0" required/></div></label></div>
 <section id="debtControls" class="debt-controls hidden" aria-label="Opciones de deuda">
 <div class="field" id="directionField"><span id="directionLabel">Dirección de la deuda</span><select name="direction" id="entryDirection" hidden aria-hidden="true" tabindex="-1"><option value="receivable">A favor · Me deben</option><option value="payable">En contra · Yo debo</option></select><div class="semantic-segments" role="group" aria-labelledby="directionLabel"><button type="button" data-debt-direction="payable" aria-pressed="false">En contra</button><button type="button" data-debt-direction="receivable" aria-pressed="true">A favor</button></div></div>
-<label class="field">¿Qué deseas hacer?<select id="debtAction"><option value="payment">Abonar</option><option value="settle">Pagado total</option><option value="new">Registrar nueva deuda</option></select></label>
-<label class="field" id="debtField">Deuda<select name="debtId" id="entryDebt"><option value="">Selecciona una deuda</option></select></label>
+<label class="field">¿Qué deseas hacer?<span class="control-shell select-shell"><select id="debtAction"><option value="payment">Abonar</option><option value="settle">Pagado total</option><option value="new">Registrar nueva deuda</option></select></span></label>
+<label class="field" id="debtField">Deuda<span class="control-shell select-shell"><select name="debtId" id="entryDebt"><option value="">Selecciona una deuda</option></select></span></label>
 <p id="debtPaymentHint" class="debt-payment-hint" role="status" aria-live="polite"></p>
 <button type="button" id="deleteEditingDebt" class="text-button debt-delete-link hidden">Eliminar deuda</button>
 </section>
@@ -143,9 +143,9 @@
 <div id="entryDetails" class="sheet-section sheet-details">
 <div class="field hidden" id="expenseClassField"><span id="expenseClassLabel">Tipo de gasto</span><select id="expenseClass" hidden aria-hidden="true" tabindex="-1"><option value="variable">Gasto variable</option><option value="fixed">Gasto fijo</option></select><div class="semantic-segments" role="group" aria-labelledby="expenseClassLabel"><button type="button" data-expense-class="variable" aria-pressed="true">Variable</button><button type="button" data-expense-class="fixed" aria-pressed="false">Fijo</button></div></div>
 <div class="form-grid"><label class="field">Fecha<span class="control-shell"><input name="date" id="entryDate" type="date" min="2026-11-01" required/></span></label><label class="field" id="accountField">Cuenta<span class="control-shell select-shell"><select name="account" id="entryAccount"><option value="digital">Digital</option><option value="cash">Efectivo</option></select></span></label></div>
-<label class="field hidden" id="variablePickerField">Gasto variable frecuente<select id="variableCategoryPicker"></select></label>
-<label class="field" id="categoryField">Categoría<input name="category" id="entryCategory" list="categoriesList" maxlength="60" placeholder="Selecciona un concepto"/><datalist id="categoriesList"></datalist></label>
-<label class="field" id="descriptionField">Nota (opcional)<input name="description" id="entryDescription" maxlength="180" placeholder="¿Qué deseas recordar?"/></label>
+<label class="field hidden" id="variablePickerField">Gasto variable frecuente<span class="control-shell select-shell"><select id="variableCategoryPicker"></select></span></label>
+<label class="field" id="categoryField">Categoría<span class="control-shell"><input name="category" id="entryCategory" list="categoriesList" maxlength="60" placeholder="Selecciona un concepto"/></span><datalist id="categoriesList"></datalist></label>
+<label class="field" id="descriptionField">Nota (opcional)<span class="control-shell"><input name="description" id="entryDescription" maxlength="180" placeholder="¿Qué deseas recordar?"/></span></label>
 </div>
 <p class="validation" id="formError" role="alert" aria-live="polite"></p>
 </div>
@@ -155,10 +155,10 @@
 <header class="dialog-head"><div><p class="eyebrow" id="debtPaymentEyebrow">REGISTRAR ABONO</p><h2 id="debtPaymentTitle">Deuda</h2><p class="payment-subtitle" id="debtPaymentSubtitle"></p></div><button type="button" class="close" id="closeDebtPayment" aria-label="Cerrar abono">×</button></header>
 <div class="form-content">
  <div class="payment-balance"><span>Saldo pendiente</span><strong id="debtPaymentBalance">$ 0</strong></div>
- <label class="field payment-amount" for="debtPaymentAmount">Valor del abono · COP<input id="debtPaymentAmount" type="text" inputmode="numeric"   placeholder="0" required aria-describedby="debtPaymentError"/></label>
+ <label class="field payment-amount" for="debtPaymentAmount">Valor del abono · COP<span class="control-shell"><input id="debtPaymentAmount" type="text" inputmode="numeric"   placeholder="0" required aria-describedby="debtPaymentError"/></span></label>
  <button class="text-button payment-full" id="fillDebtPayment" type="button">Pagar saldo completo <span aria-hidden="true">↗</span></button>
  <div class="form-grid"><label class="field">Fecha del abono<span class="control-shell"><input id="debtPaymentDate" type="date" min="2026-11-01" required/></span></label><label class="field">Cuenta<span class="control-shell select-shell"><select id="debtPaymentAccount"><option value="digital">Digital</option><option value="cash">Efectivo</option></select></span></label></div>
- <label class="field">Nota (opcional)<input id="debtPaymentNote" maxlength="180" placeholder="¿Qué deseas recordar?"/></label>
+ <label class="field">Nota (opcional)<span class="control-shell"><input id="debtPaymentNote" maxlength="180" placeholder="¿Qué deseas recordar?"/></span></label>
  <p class="payment-effect" id="debtPaymentEffect"></p><p class="validation" id="debtPaymentError" role="alert" aria-live="polite"></p>
 </div>
 <footer class="dialog-actions payment-footer"><div><span>Saldo después</span><strong id="debtPaymentAfter">$ 0</strong></div><button class="save-btn" id="saveDebtPayment" type="submit">Guardar abono</button></footer>
@@ -166,24 +166,28 @@
 <dialog id="quickPayDialog" class="entry-dialog"><form id="quickPayForm" novalidate>
 <header class="dialog-head"><div><p class="eyebrow">GASTO FIJO</p><h2>Confirmar pago</h2></div><button type="button" class="close" id="closeQuickPay" aria-label="Cerrar">×</button></header>
 <div class="form-content"><p id="quickPayDescription" class="quickpay-summary"></p>
-<label class="field">Importe pagado (COP)<input id="quickPayAmount" type="text" inputmode="numeric"   required /></label>
+<label class="field">Importe pagado (COP)<span class="control-shell"><input id="quickPayAmount" type="text" inputmode="numeric"   required /></span></label>
 <div class="form-grid"><label class="field">Fecha de pago<span class="control-shell"><input id="quickPayDate" type="date" min="2026-11-01" required /></span></label>
 <label class="field">Cuenta utilizada<span class="control-shell select-shell"><select id="quickPayAccount"><option value="digital">Digital</option><option value="cash">Efectivo</option></select></span></label></div>
 <p class="small-note">Al confirmar, se registrará el gasto, se marcará como pagado y se descontará inmediatamente de la cuenta elegida.</p><p id="quickPayError" class="validation" role="alert"></p></div>
 <footer class="dialog-actions"><button type="button" id="cancelQuickPay" class="cancel-btn">Cancelar</button><button type="submit" id="confirmQuickPay" class="save-btn">Confirmar pago</button></footer>
 </form></dialog>
-<dialog id="variableCategoryDialog" class="entry-dialog"><form id="variableCategoryForm" novalidate><header class="dialog-head"><div><p class="eyebrow">GASTOS VARIABLES</p><h2 id="variableCategoryTitle">Nueva categoría</h2></div><button type="button" class="close" id="closeVariableCategory" aria-label="Cerrar">×</button></header><div class="form-content"><label class="field">Nombre del concepto<input id="variableCategoryName" maxlength="60" required placeholder="Ej. Comida chatarra"/></label><p class="small-note">El nombre aparecerá en los gastos repetitivos y en los resúmenes mensuales.</p><p class="validation" id="variableCategoryError" role="alert"></p></div><footer class="dialog-actions"><button type="button" id="cancelVariableCategory" class="cancel-btn">Cancelar</button><button type="submit" class="save-btn">Guardar categoría</button></footer></form></dialog>
+<dialog id="variableCategoryDialog" class="entry-dialog"><form id="variableCategoryForm" novalidate><header class="dialog-head"><div><p class="eyebrow">GASTOS VARIABLES</p><h2 id="variableCategoryTitle">Nueva categoría</h2></div><button type="button" class="close" id="closeVariableCategory" aria-label="Cerrar">×</button></header><div class="form-content"><label class="field">Nombre del concepto<span class="control-shell"><input id="variableCategoryName" maxlength="60" required placeholder="Ej. Comida chatarra"/></span></label><p class="small-note">El nombre aparecerá en los gastos repetitivos y en los resúmenes mensuales.</p><p class="validation" id="variableCategoryError" role="alert"></p></div><footer class="dialog-actions"><button type="button" id="cancelVariableCategory" class="cancel-btn">Cancelar</button><button type="submit" class="save-btn">Guardar categoría</button></footer></form></dialog>
 <dialog id="fixedDialog" class="entry-dialog" aria-labelledby="fixedDialogTitle"><form id="fixedForm" method="dialog" novalidate>
 <header class="dialog-head"><div><p class="eyebrow">PAGO RECURRENTE</p><h2 id="fixedDialogTitle">Nuevo gasto fijo</h2></div><button type="button" class="close" id="closeFixedDialog" aria-label="Cerrar">×</button></header>
 <div class="form-content">
-<label class="field">Concepto<input id="fixedName" maxlength="60" required placeholder="Ej. Internet, arriendo, suscripción"/></label>
-<label class="field">Importe mensual previsto (COP)<input id="fixedAmount" type="text"   inputmode="numeric" required/></label>
-<label class="field">Día de pago (1 a 31)<input id="fixedDay" type="number" min="1" max="31" step="1" inputmode="numeric" required/></label>
+<label class="field">Concepto<span class="control-shell"><input id="fixedName" maxlength="60" required placeholder="Ej. Internet, arriendo, suscripción"/></span></label>
+<label class="field">Importe mensual previsto (COP)<span class="control-shell"><input id="fixedAmount" type="text"   inputmode="numeric" required/></span></label>
+<label class="field">Día de pago (1 a 31)<span class="control-shell"><input id="fixedDay" type="number" min="1" max="31" step="1" inputmode="numeric" required/></span></label>
 <label class="field">Vigente desde<span class="control-shell"><input id="fixedFrom" type="month" min="2026-11" required/></span></label>
 <p class="small-note">Si el mes tiene menos días, el vencimiento será su último día. Un abono positivo al concepto lo marca como pagado ese mes.</p>
 <p class="validation" id="fixedFormError" role="alert"></p>
 </div><footer class="dialog-actions"><button type="button" id="cancelFixed" class="cancel-btn">Cancelar</button><button type="submit" class="save-btn" id="saveFixedBtn">Guardar</button></footer></form></dialog>
 <dialog id="conceptDialog" class="entry-dialog"><div class="dialog-head"><div><p class="eyebrow">DETALLE POR CONCEPTO</p><h2 id="conceptDialogTitle">Concepto</h2></div><button class="close" id="closeConceptDialog" aria-label="Cerrar">×</button></div><div class="form-content" id="conceptDetails"></div><footer class="dialog-actions"><button class="cancel-btn" id="renameConcept">Renombrar</button><button class="cancel-btn" id="deleteConcept">Eliminar valores del mes</button><button class="cancel-btn hidden" id="deleteVariableCategory">Quitar categoría</button></footer></dialog>
+<dialog id="discardDialog" class="discard-dialog" aria-labelledby="discardTitle">
+ <h2 id="discardTitle">¿Salir sin guardar?</h2>
+ <div class="discard-actions"><button type="button" id="keepEditing" autofocus>Seguir editando</button><button type="button" id="discardChanges">Salir sin guardar</button></div>
+</dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

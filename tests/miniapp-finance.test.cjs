@@ -271,13 +271,13 @@ test('V18 entry accent follows expense class and debt direction without saving',
 test('V18 service worker only retires Cash Control caches and uses current assets',async()=>{
  const sw=fs.readFileSync('docs/sw.js','utf8'),handlers={},deleted=[],opened=[];
  const context={self:{addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},
- caches:{open:async n=>({addAll:async urls=>opened.push([n,...urls])}),keys:async()=>['cash-control-br-local-2026-11-v17.19','cash-control-br-local-2026-11-v18.3','other-miniapp-cache'],delete:async n=>{deleted.push(n)}},Promise};
+ caches:{open:async n=>({addAll:async urls=>opened.push([n,...urls])}),keys:async()=>['cash-control-br-local-2026-11-v17.19','cash-control-br-local-2026-11-v18.4','other-miniapp-cache'],delete:async n=>{deleted.push(n)}},Promise};
  vm.runInNewContext(sw,context);
  let task;handlers.install({waitUntil:p=>task=p});await task;
  handlers.activate({waitUntil:p=>task=p});await task;
  assert.deepEqual(deleted,['cash-control-br-local-2026-11-v17.19']);
- assert.ok(opened[0].includes('./styles.css?v=18.2'));assert.ok(opened[0].includes('./app.js?v=18.3'));
- assert.ok(opened[0].includes('./experience.js?v=18.0'));
+ assert.ok(opened[0].includes('./styles.css?v=18.4'));assert.ok(opened[0].includes('./app.js?v=18.4'));
+ assert.ok(opened[0].includes('./experience.js?v=18.4'));
  assert.ok(!/indexedDB|deleteDatabase/.test(sw));
 });
 
@@ -292,5 +292,35 @@ test('V18.3 all date and account pairs render inside identical fixed-height shel
  }
  assert.match(css,/\.control-shell\{[^}]*height:48px;min-height:48px;max-height:48px/);
  assert.match(css,/\.control-shell>select\{[^}]*border:0!important/);
- assert.ok(html.includes('V18.3'));
+ assert.ok(html.includes('V18.4'));
+});
+
+test('V18.4 all ordinary editable fields use the shared shell, and cached assets match HTML',()=>{
+ const html=fs.readFileSync('docs/index.html','utf8'),sw=fs.readFileSync('docs/sw.js','utf8');
+ for(const id of ['entryCategory','entryDescription','debtPaymentAmount','debtPaymentNote','quickPayAmount','variableCategoryName','fixedName','fixedAmount','fixedDay']){
+  assert.match(html,new RegExp('<span class="control-shell"><input[^>]+id="'+id+'"'));
+ }
+ for(const id of ['debtAction','entryDebt','variableCategoryPicker']){
+  assert.match(html,new RegExp('<span class="control-shell select-shell"><select[^>]+id="'+id+'"'));
+ }
+ for(const m of html.matchAll(/(?:src|href)="(\.\/[^"]+\?v=[^"]+)"/g))assert.ok(sw.includes('"'+m[1]+'"'),m[1]);
+});
+
+test('V18.4 custom discard prompt keeps drafts unless explicitly confirmed',async()=>{
+ const input={id:'entryAmount',value:'35000',checked:false};
+ let closes=0,focuses=0;
+ const focus={isConnected:true,focus(){focuses++}};
+ const parent={open:true,dataset:{},querySelectorAll:()=>[input],close(){this.open=false;closes++}};
+ const confirmDialog={open:false,showModal(){this.open=true},close(){this.open=false}};
+ const doc={getElementById(id){return id==='discardDialog'?confirmDialog:id==='keepEditing'?focus:null},activeElement:focus};
+ const sandbox={window:{},document:doc,Motion:{sheet:async()=>{}},console,confirm(){throw new Error('native confirm should not run')}};
+ vm.createContext(sandbox);
+ const source=fs.readFileSync('docs/experience.js','utf8').replace('return {init,navigate,beforeRender','globalThis.discardTest={dialogs,requestClose,finishDiscard};return {init,navigate,beforeRender');
+ vm.runInContext(source,sandbox);
+ const api=sandbox.discardTest;
+ api.dialogs.set(parent,{draft:JSON.stringify([[input.id,input.value,input.checked]])});
+ input.value='50000';api.requestClose(parent);assert.equal(confirmDialog.open,true);assert.equal(parent.open,true);
+ api.finishDiscard(false);assert.equal(confirmDialog.open,false);assert.equal(parent.open,true);assert.equal(input.value,'50000');assert.equal(closes,0);assert.ok(focuses>0);
+ api.requestClose(parent);api.finishDiscard(true);await Promise.resolve();await Promise.resolve();assert.equal(parent.open,false);assert.equal(closes,1);
+ parent.open=true;parent.dataset={saving:'true'};api.requestClose(parent);assert.equal(confirmDialog.open,false);assert.equal(parent.open,true);
 });

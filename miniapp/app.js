@@ -128,7 +128,9 @@ function openDebtPayment(id,original=null,full=false){
  syncDirectPayment();$("debtPaymentDialog").showModal();$("debtPaymentAmount").focus({preventScroll:true});
 }
 function closeDebtPayment(force=false){
- if(!force&&(debtPaymentSaving||debtPaymentDraft()!==debtPaymentInitial&&!confirm("¿Salir sin guardar el abono?")))return;
+ if(!force&&debtPaymentSaving)return;
+ if(!force&&UI){UI.requestClose($("debtPaymentDialog"));return}
+ if(!force&&debtPaymentDraft()!==debtPaymentInitial&&!confirm("¿Salir sin guardar?"))return;
  if($("debtPaymentDialog").contains(document.activeElement))document.activeElement.blur();
  $("debtPaymentDialog").close();debtPaymentState=null;
 }

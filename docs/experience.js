@@ -36,7 +36,37 @@ window.CashUI=(()=>{
  function settings(){document.documentElement.dataset.theme=theme==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):theme;document.documentElement.dataset.reduce=String(reduce);document.querySelector('meta[name="theme-color"]').content=document.documentElement.dataset.theme==='dark'?'#101b16':'#f4f6f4';all('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===theme)));if($('reduceMotion'))$('reduceMotion').checked=reduce}
  function saveSettings(){try{localStorage.setItem('cash-control-ui-preferences',JSON.stringify({theme,reduce}))}catch{}settings()}
  function draft(d){return JSON.stringify([...d.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file').map(el=>[el.id,el.value,el.checked]))}
- function requestClose(d){if(d.dataset.saving==='true')return;const info=dialogs.get(d);if(info&&draft(d)!==info.draft&&!confirm('¿Salir sin guardar? Los cambios de este formulario se perderán.'))return;Motion.sheet(d,true).then(()=>{if(d.open&&d.dataset.saving!=='true')d.close()})}
+ let pendingDiscard=null;
+ function closeSheet(d){
+  if(!d.open||d.dataset.saving==='true'||d.dataset.closing==='true')return;
+  d.dataset.closing='true';
+  Motion.sheet(d,true).then(()=>{if(d.open&&d.dataset.saving!=='true')d.close()}).finally(()=>{delete d.dataset.closing});
+ }
+ function finishDiscard(leave){
+  const modal=$('discardDialog'),pending=pendingDiscard;pendingDiscard=null;
+  if(modal.open)modal.close();
+  if(!pending)return;
+  if(leave){closeSheet(pending.dialog);return}
+  if(pending.dialog.open&&pending.focus?.isConnected)pending.focus.focus({preventScroll:true});
+ }
+ function requestClose(d){
+  if(d===$('discardDialog')){finishDiscard(false);return}
+  if(!d.open||d.dataset.saving==='true'||d.dataset.closing==='true'||pendingDiscard)return;
+  const info=dialogs.get(d);
+  if(info&&draft(d)!==info.draft){
+   const modal=$('discardDialog');
+   pendingDiscard={dialog:d,focus:document.activeElement};
+   modal.showModal();$('keepEditing').focus({preventScroll:true});return;
+  }
+  closeSheet(d);
+ }
+ function setupDiscard(){
+  const modal=$('discardDialog');
+  $('keepEditing').addEventListener('click',()=>finishDiscard(false));
+  $('discardChanges').addEventListener('click',()=>finishDiscard(true));
+  modal.addEventListener('cancel',e=>{e.preventDefault();finishDiscard(false)});
+  modal.addEventListener('click',e=>{if(e.target!==modal)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)finishDiscard(false)});
+ }
  function setupDialog(d){
   const nativeOpen=d.showModal.bind(d),nativeClose=d.close.bind(d);
   const h=d.querySelector('h2');if(h){h.tabIndex=-1;if(!h.id)h.id=d.id+'Title';d.setAttribute('aria-labelledby',h.id)}
@@ -66,7 +96,7 @@ window.CashUI=(()=>{
  }
  function init(hooks){config=hooks;try{const prefs=JSON.parse(localStorage.getItem('cash-control-ui-preferences')||'{}');if(['light','dark','system'].includes(prefs.theme))theme=prefs.theme;reduce=prefs.reduce===true}catch{}settings();
   all('.view').forEach(page=>{const b=document.createElement('button');b.className='ui-back';b.type='button';b.hidden=true;b.innerHTML=icon('back')+'<span>Volver</span>';b.addEventListener('click',back);page.prepend(b);page.querySelectorAll('h2').forEach(h=>h.tabIndex=-1)});
-  all('.entry-dialog').forEach(setupDialog);
+  all('.entry-dialog').forEach(setupDialog);setupDiscard();
   all('[data-theme-choice]').forEach(b=>b.onclick=()=>{theme=b.dataset.themeChoice;saveSettings()});$('reduceMotion').onchange=e=>{reduce=e.target.checked;saveSettings()};
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change',settings);
   $('settingsButton').innerHTML=icon('sun');$('fab').innerHTML=icon('plus');all('.close').forEach(b=>b.innerHTML=icon('close'));all('[data-ui-icon]').forEach(e=>e.innerHTML=icon(e.dataset.uiIcon));

@@ -276,3 +276,21 @@ html[data-reduce=true] *,html[data-reduce=true] *::before,html[data-reduce=true]
 }
 .control-shell:focus-within{outline:2px solid var(--tone,var(--brand));outline-offset:2px}
 .entry-dialog .field>.control-shell>:focus-visible{outline:none}
+
+/* V18.4 — consistent controls and the in-app discard confirmation. */
+#debtPaymentDialog .payment-amount>.control-shell>input{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.discard-dialog{
+ position:fixed;inset:0;margin:auto;width:min(calc(100% - 32px),384px);
+ max-width:calc(100% - 32px);max-height:calc(100% - 32px);box-sizing:border-box;
+ padding:24px;border:1px solid var(--line);border-radius:24px;background:var(--surface);
+ color:var(--ink);box-shadow:0 16px 64px #0003;overflow:auto;
+}
+.discard-dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(2px)}
+.discard-dialog h2{font-size:1.375rem;line-height:1.25;letter-spacing:-.03em;margin:0 0 24px;text-align:left}
+.discard-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.discard-actions button{min-width:0;min-height:48px;border-radius:16px;padding:8px;font-size:.875rem;font-weight:650;line-height:1.25}
+#keepEditing{background:var(--surface2);color:var(--ink)}
+#discardChanges{background:var(--variable);color:var(--semantic-button-ink)}
+#discardDialog[open]{animation:discard-in .18s ease-out}
+@keyframes discard-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+@media(max-width:340px){.discard-dialog{padding:16px}.discard-actions{grid-template-columns:1fr}}
