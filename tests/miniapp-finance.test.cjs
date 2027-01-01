@@ -16,7 +16,7 @@ function app(records=[]){
  const hooks=`
  globalThis.api={
   configure(records){entries=records.slice();globalThis.saved=new Map(records.map(x=>[x.id,x]));transaction=async(mode,fn)=>fn({put:x=>globalThis.saved.set(x.id,x),delete:id=>globalThis.saved.delete(id)});refresh=async()=>{entries=[...globalThis.saved.values()]};},
-  context(section,category){view=section;categoryKind=category},openContextForm,openForm,adjustForm,edit(record){editing=record},saveForm,visualType,visualLabel,entryHtml,accountBalance,categoryItems,debtBalance,debtsAvailable,summary,validEntry,validateBackup,
+  context(section,category){view=section;categoryKind=category},openContextForm,openForm,adjustForm,syncDateDisplay,setDateValue,edit(record){editing=record},saveForm,visualType,visualLabel,entryHtml,accountBalance,categoryItems,debtBalance,debtsAvailable,summary,validEntry,validateBackup,
   setMonth(value){month=value},getEntries(){return entries},debtRows,debtRowHtml,debtPaymentRemaining,saveDebtPayment,
   editFixed(record){fixedEditing=record},saveFixed,removeFixedPlan,eligiblePlans,fixedCategoryRows,
   direct(id,original=null){debtPaymentState={debtId:id,original}}
@@ -271,12 +271,12 @@ test('V18 entry accent follows expense class and debt direction without saving',
 test('V18 service worker only retires Cash Control caches and uses current assets',async()=>{
  const sw=fs.readFileSync('docs/sw.js','utf8'),handlers={},deleted=[],opened=[];
  const context={self:{addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},
- caches:{open:async n=>({addAll:async urls=>opened.push([n,...urls])}),keys:async()=>['cash-control-br-local-2026-11-v17.19','cash-control-br-local-2026-11-v18.4','other-miniapp-cache'],delete:async n=>{deleted.push(n)}},Promise};
+ caches:{open:async n=>({addAll:async urls=>opened.push([n,...urls])}),keys:async()=>['cash-control-br-local-2026-11-v17.19','cash-control-br-local-2026-11-v18.5','other-miniapp-cache'],delete:async n=>{deleted.push(n)}},Promise};
  vm.runInNewContext(sw,context);
  let task;handlers.install({waitUntil:p=>task=p});await task;
  handlers.activate({waitUntil:p=>task=p});await task;
  assert.deepEqual(deleted,['cash-control-br-local-2026-11-v17.19']);
- assert.ok(opened[0].includes('./styles.css?v=18.4'));assert.ok(opened[0].includes('./app.js?v=18.4'));
+ assert.ok(opened[0].includes('./styles.css?v=18.5'));assert.ok(opened[0].includes('./app.js?v=18.5'));
  assert.ok(opened[0].includes('./experience.js?v=18.4'));
  assert.ok(!/indexedDB|deleteDatabase/.test(sw));
 });
@@ -285,14 +285,14 @@ test('V18 service worker only retires Cash Control caches and uses current asset
 test('V18.3 all date and account pairs render inside identical fixed-height shells',()=>{
  const html=fs.readFileSync('docs/index.html','utf8'),css=fs.readFileSync('docs/styles.css','utf8');
  for(const id of ['entryDate','debtPaymentDate','quickPayDate','fixedFrom']){
-  assert.match(html,new RegExp('<span class="control-shell"><input[^>]+id="'+id+'"'));
+  assert.match(html,new RegExp('<span class="control-shell date-shell"><input[^>]+id="'+id+'"'));
  }
  for(const id of ['entryAccount','debtPaymentAccount','quickPayAccount']){
   assert.match(html,new RegExp('<span class="control-shell select-shell"><select[^>]+id="'+id+'"'));
  }
  assert.match(css,/\.control-shell\{[^}]*height:48px;min-height:48px;max-height:48px/);
  assert.match(css,/\.control-shell>select\{[^}]*border:0!important/);
- assert.ok(html.includes('V18.4'));
+ assert.ok(html.includes('V18.5'));
 });
 
 test('V18.4 all ordinary editable fields use the shared shell, and cached assets match HTML',()=>{
@@ -323,4 +323,23 @@ test('V18.4 custom discard prompt keeps drafts unless explicitly confirmed',asyn
  api.finishDiscard(false);assert.equal(confirmDialog.open,false);assert.equal(parent.open,true);assert.equal(input.value,'50000');assert.equal(closes,0);assert.ok(focuses>0);
  api.requestClose(parent);api.finishDiscard(true);await Promise.resolve();await Promise.resolve();assert.equal(parent.open,false);assert.equal(closes,1);
  parent.open=true;parent.dataset={saving:'true'};api.requestClose(parent);assert.equal(confirmDialog.open,false);assert.equal(parent.open,true);
+});
+
+test('V18.5 date labels stay synchronized with native input values, including month fields',()=>{
+ const {api,el}=app([]);
+ api.setDateValue('entryDate','2027-01-01');
+ assert.equal(el('entryDate').value,'2027-01-01');
+ assert.equal(el('entryDateDisplay').textContent,'01/01/2027');
+ el('entryDate').value='2027-12-09';api.syncDateDisplay('entryDate');
+ assert.equal(el('entryDateDisplay').textContent,'09/12/2027');
+ api.setDateValue('fixedFrom','2027-01');
+ assert.equal(el('fixedFromDisplay').textContent,'enero de 2027');
+ api.setDateValue('quickPayDate','');
+ assert.equal(el('quickPayDateDisplay').textContent,'Seleccionar fecha');
+ const html=fs.readFileSync('docs/index.html','utf8'),css=fs.readFileSync('docs/styles.css','utf8');
+ for(const id of ['entryDate','debtPaymentDate','quickPayDate','fixedFrom']){
+  assert.ok(html.includes('id="'+id+'Display" aria-hidden="true"'));
+ }
+ assert.match(css,/date-display\{[^}]*display:flex;align-items:center/);
+ assert.match(css,/date-shell\[data-display-ready=true\]>input\{[^}]*opacity:0/);
 });

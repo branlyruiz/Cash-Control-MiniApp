@@ -294,3 +294,20 @@ html[data-reduce=true] *,html[data-reduce=true] *::before,html[data-reduce=true]
 #discardDialog[open]{animation:discard-in .18s ease-out}
 @keyframes discard-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
 @media(max-width:340px){.discard-dialog{padding:16px}.discard-actions{grid-template-columns:1fr}}
+
+/* V18.5 — an independent, centered date label; the native picker remains
+   transparently over the full field for Safari, touch, keyboard and validation. */
+.date-shell>.date-display{display:none}
+.date-shell[data-display-ready=true]>.date-display{
+ display:flex;align-items:center;width:100%;min-width:0;height:100%;padding:0 12px;
+ box-sizing:border-box;text-align:left;line-height:20px;font-size:16px;
+ font-weight:400;color:var(--ink);white-space:nowrap;overflow:hidden;pointer-events:none;
+}
+.entry-dialog .field>.date-shell[data-display-ready=true]>input{
+ position:absolute;inset:0;z-index:1;opacity:0;cursor:pointer;
+ width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;
+}
+.date-shell[data-display-ready=true]>input::-webkit-calendar-picker-indicator{
+ position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;
+}

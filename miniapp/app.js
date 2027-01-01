@@ -10,6 +10,20 @@ const money=n=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",ma
 const niceDate=(s,short=false)=>new Intl.DateTimeFormat("es-CO",{day:"numeric",month:"short",year:short?undefined:"numeric",timeZone:"UTC"}).format(new Date(s+"T12:00:00Z"));
 const monthText=s=>new Intl.DateTimeFormat("es-CO",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(s+"-01T12:00:00Z"));
 const nowBogota=()=>{const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=type=>parts.find(x=>x.type===type)?.value||"";return `${part("year")}-${part("month")}-${part("day")}`};
+// The real native input retains its value, validation and picker; its label is
+// painted independently to prevent WebKit from placing the value at the top.
+const dateDisplayIds=["entryDate","debtPaymentDate","quickPayDate","fixedFrom"];
+function syncDateDisplay(id){
+ const input=$(id),display=$(id+"Display");
+ if(!input||!display)return;
+ const value=input.value||"";
+ const date=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+ const monthValue=/^(\d{4})-(\d{2})$/.exec(value);
+ display.textContent=date?date[3]+"/"+date[2]+"/"+date[1]:monthValue?monthText(value):value||"Seleccionar fecha";
+ if(input.parentElement)input.parentElement.dataset.displayReady="true";
+}
+function setDateValue(id,value){$(id).value=value;syncDateDisplay(id)}
+function bindDateDisplays(){dateDisplayIds.forEach(id=>{const input=$(id);if(!input)return;["input","change"].forEach(event=>input.addEventListener(event,()=>syncDateDisplay(id)));syncDateDisplay(id)})}
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():"br-"+Date.now()+"-"+Math.random().toString(36).slice(2);
 let db,entries=[],view="dashboard",month=FIRST_MONTH,editing=null,toastTimer=null,selectedDebt=null,formSubmitting=false,debtPaymentState=null,debtPaymentSaving=false,debtPaymentInitial="";
@@ -120,7 +134,7 @@ function openDebtPayment(id,original=null,full=false){
  $("debtPaymentDialog").classList.toggle("is-payable",d.direction==="payable");
  $("debtPaymentTitle").textContent=d.category;$("debtPaymentSubtitle").textContent=d.description|| (d.direction==="payable"?"Deuda en contra · Por pagar":"Deuda a favor · Por cobrar");
  $("debtPaymentEyebrow").textContent=original?"EDITAR ABONO":"REGISTRAR ABONO";
- $("debtPaymentAmount").value=formatAmount(original?.amount||"");$("debtPaymentDate").value=original?.date||(nowBogota()<START?START:nowBogota());
+ $("debtPaymentAmount").value=formatAmount(original?.amount||"");setDateValue("debtPaymentDate",original?.date||(nowBogota()<START?START:nowBogota()));
  $("debtPaymentAccount").value=original?.account||"digital";$("debtPaymentNote").value=original?.description||"";
  $("debtPaymentError").textContent="";$("saveDebtPayment").disabled=false;
  $("saveDebtPayment").textContent=original?"Guardar cambios":"Guardar abono";
@@ -229,7 +243,7 @@ function openForm(kind="income",record=null,debtId=null,action="payment"){
  $("entryForm").reset();$("entryKind").value=record?.kind||kind;
  $("debtAction").value=$("entryKind").value==="debt"?"new":action;
  $("entryAmount").value=formatAmount(record?.amount||"");
- $("entryDate").value=record?.date||(nowBogota()<START?START:nowBogota());
+ setDateValue("entryDate",record?.date||(nowBogota()<START?START:nowBogota()));
  $("entryAccount").value=record?.account||"digital";
  $("entryCategory").value=record?.category||"";$("expenseClass").value=record?.expenseClass||"variable";
  const debt=entries.find(x=>x.kind==="debt"&&x.id===selectedDebt);
@@ -415,7 +429,7 @@ function enhancedRender(s){
 }
 function openFixed(plan=null){
  fixedEditing=plan;$("fixedForm").reset();$("fixedDialogTitle").textContent=plan?"Editar gasto fijo":"Nuevo gasto fijo";
- $("fixedName").value=plan?.category||"";$("fixedAmount").value=formatAmount(plan?.amount??"");$("fixedDay").value=plan?.dueDay||"";$("fixedFrom").value=plan?.date.slice(0,7)||month;$("fixedFormError").textContent="";$("fixedDialog").showModal();
+ $("fixedName").value=plan?.category||"";$("fixedAmount").value=formatAmount(plan?.amount??"");$("fixedDay").value=plan?.dueDay||"";setDateValue("fixedFrom",plan?.date.slice(0,7)||month);$("fixedFormError").textContent="";$("fixedDialog").showModal();
 }
 async function saveFixed(e){
  e.preventDefault();
@@ -460,7 +474,7 @@ function payDue(id){
  $("quickPayDescription").textContent=plan.category+" · Vence el "+niceDate(plan.due);
  $("quickPayAmount").value=formatAmount(String(plan.amount));
  const today=nowBogota();
- $("quickPayDate").value=today.slice(0,7)===month?today:month+"-01";
+ setDateValue("quickPayDate",today.slice(0,7)===month?today:month+"-01");
  $("quickPayAccount").value="digital";
  $("quickPayError").textContent="";
  $("confirmQuickPay").disabled=false;
@@ -614,7 +628,7 @@ function enhancedBind(){
  });
 }
 
-function bind(){bindAmountInputs();
+function bind(){bindAmountInputs();bindDateDisplays();
  document.querySelectorAll("[data-nav]").forEach(x=>x.addEventListener("click",()=>navigate(x.dataset.nav)));
  $("openMoreMenu").addEventListener("click",openMoreSheet);
  $("closeMoreMenu").addEventListener("click",closeMoreSheet);
